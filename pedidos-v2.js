@@ -85,9 +85,9 @@
     c.innerHTML=`
       <div class="card">
         <h2>GESTÃO FARMACÊUTICA — ISAÍAS FERNANDES DE CARVALHO</h2>
-        <h3>Pedido de Medicamentos</h3><p class="small">Versão 4 - cálculo atualizado antes de gerar ou baixar o pedido.</p>
+        <h3>Pedido de Medicamentos</h3><p class="small">Versão 5 - atualização automática do estoque e conferência antes de gerar ou baixar.</p>
         <p>O pedido usa somente medicamentos vinculados aos pacientes, soma a necessidade do período e <b>desconta o estoque atual disponível</b> antes de calcular a quantidade a comprar.</p>
-        <button type="button" id="atualizarPedidoV2" class="secondary">Atualizar estoque e necessidade</button>
+        <button type="button" id="atualizarPedidoV2" class="secondary">Atualizar pedido</button>
         <p id="horaPedidoV2" class="small" aria-live="polite"></p>
         <div class="grid">
           <div><label>Período do pedido</label><select id="mesesPedidoV2"><option value="1">1 mês</option><option value="2">2 meses</option><option value="3">3 meses</option></select></div>
@@ -179,6 +179,18 @@
     };
 
     render();
+    const tela=document.querySelector("#pedidoFormV2");
+    const timer=setInterval(async()=>{
+      if(!tela.isConnected){clearInterval(timer);return;}
+      if(ocupado||document.hidden)return;
+      ocupado=true;
+      try{
+        const mudou=await carregar();
+        if(!tela.isConnected)return;
+        if(mudou){render();document.querySelector("#horaPedidoV2").textContent+=" — estoque alterado; confira novamente as quantidades e seleções.";}
+        else document.querySelector("#horaPedidoV2").textContent="Dados consultados em "+atualizadoEm;
+      }catch(err){if(tela.isConnected)document.querySelector("#horaPedidoV2").textContent="Falha na atualização automática. Use Atualizar pedido.";}finally{ocupado=false;}
+    },15000);
   }
 
   window.pedidos=pedidosV2;
